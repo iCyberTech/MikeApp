@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Anniversary Wishes Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px 15px 100px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding-top: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: linear-gradient(135deg, #d6336c 0%, #e6399e 100%);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(214, 51, 108, 0.3);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: float 20s linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-50px, -50px) rotate(360deg); }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+            to { text-shadow: 0 0 20px rgba(255,255,255,0.8); }
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        /* Filter Buttons */
+        .filter-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            background: white;
+            color: #666;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        .filter-btn i {
+            font-size: 1.1rem;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #36a1d6 0%, #6bc5ff 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(54, 161, 214, 0.4);
+        }
+
+        .filter-btn:hover:not(.active) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        /* Wish Counter */
+        .wish-counter {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+            color: #666;
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .counter-number {
+            font-weight: bold;
+            color: #d6336c;
+            font-size: 1.5rem;
+            margin: 0 5px;
+        }
+
+        /* Wishes Container */
+        .wishes-container {
+            margin-bottom: 80px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #36a1d6;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .empty-state p {
+            color: #888;
+            font-size: 0.95rem;
+        }
+
+        /* Wish Items */
+        .wish-item {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            animation: slideUp 0.5s ease-out;
+            transform-origin: top;
+            border-left: 6px solid #36a1d6;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .wish-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .wish-item.audio {
+            border-left-color: #4CAF50;
+        }
+
+        .wish-item.video {
+            border-left-color: #FF9800;
+        }
+
+        .wish-item.text {
+            border-left-color: #d6336c;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Wish Header */
+        .wish-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.8rem;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .avatar.text { background: linear-gradient(135deg, #d6336c 0%, #e6399e 100%); }
+        .avatar.audio { background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 100%); }
+        .avatar.video { background: linear-gradient(135deg, #FF9800 0%, #FFC107 100%); }
+
+        .wish-info {
+            flex: 1;
+        }
+
+        .wish-author {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .wish-meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        .wish-type {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .wish-type.text-type { background: #ffe6ee; color: #d6336c; }
+        .wish-type.audio-type { background: #e8f5e9; color: #4CAF50; }
+        .wish-type.video-type { background: #fff3e0; color: #FF9800; }
+
+        /* Wish Content */
+        .wish-content {
+            margin-bottom: 20px;
+        }
+
+        .wish-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #444;
+        }
+
+        /* Media Controls */
+        .media-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .media-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: white;
+        }
+
+        .play-btn {
+            background: linear-gradient(135deg, #36a1d6 0%, #6bc5ff 100%);
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 100%);
+        }
+
+        .media-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .media-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Audio/Video Player */
+        .media-player {
+            margin-top: 20px;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #f8f9fa;
+            display: none;
+        }
+
+        .media-player.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        audio, video {
+            width: 100%;
+            border-radius: 15px;
+        }
+
+        /* Loading Animation */
+        .loading {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #36a1d6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Floating Buttons Container */
+        .floating-buttons {
+            position: fixed;
+            bottom: 30px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .floating-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            transform-origin: center;
+        }
+
+        .floating-btn:hover {
+            transform: scale(1.1) translateY(-5px);
+        }
+
+        .floating-btn:active {
+            transform: scale(0.95);
+        }
+
+        .floating-btn .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4757;
+            color: white;
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 10px;
+            min-width: 20px;
+            text-align: center;
+            font-weight: bold;
+            box-shadow: 0 3px 10px rgba(255, 71, 87, 0.4);
+        }
+
+        .text-btn {
+            background: linear-gradient(135deg, #d6336c 0%, #e6399e 100%);
+        }
+
+        .audio-btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 100%);
+        }
+
+        .video-btn {
+            background: linear-gradient(135deg, #FF9800 0%, #FFC107 100%);
+        }
+
+        .floating-label {
+            position: absolute;
+            right: 80px;
+            background: white;
+            padding: 8px 15px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #333;
+            white-space: nowrap;
+            opacity: 0;
+            transform: translateX(10px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .floating-btn:hover .floating-label {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Refresh Button */
+        .refresh-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(108, 92, 231, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .refresh-btn:hover {
+            transform: rotate(90deg) scale(1.1);
+        }
+
+        .refresh-btn:active {
+            transform: rotate(90deg) scale(0.95);
+        }
+
+        /* Scroll to Top Button */
+        .scroll-top-btn {
+            position: fixed;
+            bottom: 105px;
+            left: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00b894 0%, #55efc4 100%);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0, 184, 148, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .scroll-top-btn.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .scroll-top-btn:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.7rem;
+            }
+            
+            .filter-btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+                min-width: 100px;
+            }
+            
+            .wish-item {
+                padding: 20px;
+            }
+            
+            .avatar {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+            }
+            
+            .wish-author {
+                font-size: 1.1rem;
+            }
+            
+            .wish-text {
+                font-size: 1rem;
+            }
+            
+            .media-btn {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+            
+            .floating-btn {
+                width: 65px;
+                height: 65px;
+                font-size: 1.6rem;
+            }
+            
+            .refresh-btn, .scroll-top-btn {
+                width: 55px;
+                height: 55px;
+                font-size: 1.3rem;
+            }
+            
+            .scroll-top-btn {
+                bottom: 100px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 15px 10px 90px;
+            }
+            
+            .header {
+                padding: 15px 10px;
+                border-radius: 15px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .filter-container {
+                gap: 8px;
+            }
+            
+            .filter-btn {
+                padding: 8px 15px;
+                font-size: 0.85rem;
+                min-width: 90px;
+            }
+            
+            .wish-item {
+                padding: 15px;
+                border-radius: 15px;
+            }
+            
+            .wish-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            .avatar {
+                margin-right: 0;
+            }
+            
+            .wish-meta {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .media-controls {
+                flex-direction: column;
+            }
+            
+            .floating-label {
+                display: none;
+            }
+            
+            .floating-btn:hover .floating-label {
+                display: none;
+            }
+        }
+
+        /* Animation for new wishes */
+        @keyframes highlight {
+            0% { box-shadow: 0 0 0 0 rgba(54, 161, 214, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(54, 161, 214, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(54, 161, 214, 0); }
+        }
+
+        .wish-item.highlight {
+            animation: highlight 1.5s ease;
+        }
+    </style>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-heart"></i> Anniversary Wishes</h1>
+                <p class="subtitle">Heartfelt messages from loved ones</p>
+            </div>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="filter-container">
+            <button class="filter-btn active" data-filter="all">
+                <i class="fas fa-layer-group"></i> All Wishes
+            </button>
+            <button class="filter-btn" data-filter="text">
+                <i class="fas fa-comment-alt"></i> Text
+            </button>
+            <button class="filter-btn" data-filter="audio">
+                <i class="fas fa-microphone"></i> Audio
+            </button>
+            <button class="filter-btn" data-filter="video">
+                <i class="fas fa-video"></i> Video
+            </button>
+        </div>
+
+        <!-- Wish Counter -->
+        <div class="wish-counter">
+            <span>Total Wishes: <span class="counter-number" id="total-wishes">0</span></span>
+            <span style="margin: 0 10px">•</span>
+            <span>Showing: <span class="counter-number" id="showing-wishes">0</span></span>
+        </div>
+
+        <!-- Wishes Container -->
+        <div class="wishes-container" id="wishes-container">
+            <!-- Loading state -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Loading wishes...</p>
+            </div>
+
+            <!-- Empty state (hidden by default) -->
+            <div class="empty-state" id="empty-state" style="display: none;">
+                <i class="fas fa-gift"></i>
+                <h3>No Wishes Yet</h3>
+                <p>Be the first to send a wish to the couple!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Buttons -->
+    <div class="floating-buttons">
+        <button class="floating-btn text-btn" id="text-btn">
+            <i class="fas fa-comment-alt"></i>
+            <span class="badge" id="text-count">0</span>
+            <span class="floating-label">Text Wishes</span>
+        </button>
+        <button class="floating-btn audio-btn" id="audio-btn">
+            <i class="fas fa-microphone"></i>
+            <span class="badge" id="audio-count">0</span>
+            <span class="floating-label">Audio Wishes</span>
+        </button>
+        <button class="floating-btn video-btn" id="video-btn">
+            <i class="fas fa-video"></i>
+            <span class="badge" id="video-count">0</span>
+            <span class="floating-label">Video Wishes</span>
+        </button>
+    </div>
+
+    <!-- Refresh Button -->
+    <button class="refresh-btn" id="refresh-btn" title="Refresh Wishes">
+        <i class="fas fa-sync-alt"></i>
+    </button>
+
+    <!-- Scroll to Top Button -->
+    <button class="scroll-top-btn" id="scroll-top-btn" title="Scroll to Top">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCH0t_30dpF7oasM84zNcmiWtz1E9GeT7s",
+            authDomain: "qeliz-e4340.firebaseapp.com",
+            databaseURL: "https://qeliz-e4340-default-rtdb.firebaseio.com",
+            projectId: "qeliz-e4340",
+            storageBucket: "qeliz-e4340.firebasestorage.app",
+            messagingSenderId: "1007230953888",
+            appId: "1:1007230953888:web:fb9b99ac3c3bc1b9a89cc5",
+            measurementId: "G-EQHZDL74BJ"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // DOM Elements
+        const wishesContainer = document.getElementById('wishes-container');
+        const loadingElement = document.getElementById('loading');
+        const emptyState = document.getElementById('empty-state');
+        const totalWishesElement = document.getElementById('total-wishes');
+        const showingWishesElement = document.getElementById('showing-wishes');
+        
+        // Filter buttons
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const allFilterBtn = document.querySelector('[data-filter="all"]');
+        const textFilterBtn = document.querySelector('[data-filter="text"]');
+        const audioFilterBtn = document.querySelector('[data-filter="audio"]');
+        const videoFilterBtn = document.querySelector('[data-filter="video"]');
+        
+        // Floating buttons
+        const textBtn = document.getElementById('text-btn');
+        const audioBtn = document.getElementById('audio-btn');
+        const videoBtn = document.getElementById('video-btn');
+        
+        // Count badges
+        const textCountBadge = document.getElementById('text-count');
+        const audioCountBadge = document.getElementById('audio-count');
+        const videoCountBadge = document.getElementById('video-count');
+        
+        // Control buttons
+        const refreshBtn = document.getElementById('refresh-btn');
+        const scrollTopBtn = document.getElementById('scroll-top-btn');
+
+        // State variables
+        let allWishes = [];
+        let filteredWishes = [];
+        let currentFilter = 'all';
+        let wishCounts = { text: 0, audio: 0, video: 0, total: 0 };
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            loadWishes();
+            setupEventListeners();
+            
+            // Check for scroll position to show/hide scroll-to-top button
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 300) {
+                    scrollTopBtn.classList.add('show');
+                } else {
+                    scrollTopBtn.classList.remove('show');
+                }
+            });
+        });
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Filter buttons
+            filterButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const filter = btn.dataset.filter;
+                    setActiveFilter(filter);
+                    filterWishes(filter);
+                });
+            });
+
+            // Floating buttons
+            textBtn.addEventListener('click', () => {
+                setActiveFilter('text');
+                filterWishes('text');
+                scrollToWishes();
+            });
+
+            audioBtn.addEventListener('click', () => {
+                setActiveFilter('audio');
+                filterWishes('audio');
+                scrollToWishes();
+            });
+
+            videoBtn.addEventListener('click', () => {
+                setActiveFilter('video');
+                filterWishes('video');
+                scrollToWishes();
+            });
+
+            // Control buttons
+            refreshBtn.addEventListener('click', () => {
+                refreshBtn.classList.add('rotating');
+                loadWishes();
+                setTimeout(() => {
+                    refreshBtn.classList.remove('rotating');
+                }, 1000);
+            });
+
+            scrollTopBtn.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+
+        // Set active filter
+        function setActiveFilter(filter) {
+            filterButtons.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.filter === filter) {
+                    btn.classList.add('active');
+                }
+            });
+            currentFilter = filter;
+        }
+
+        // Scroll to wishes section
+        function scrollToWishes() {
+            wishesContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Load wishes from Firebase
+        function loadWishes() {
+            loadingElement.style.display = 'block';
+            emptyState.style.display = 'none';
+            wishesContainer.innerHTML = '';
+            wishesContainer.appendChild(loadingElement);
+
+            const wishesRef = database.ref('wishes');
+            
+            wishesRef.once('value')
+                .then((snapshot) => {
+                    const wishes = snapshot.val();
+                    allWishes = [];
+                    wishCounts = { text: 0, audio: 0, video: 0, total: 0 };
+
+                    if (wishes) {
+                        // Convert object to array and sort by timestamp (newest first)
+                        const wishesArray = Object.entries(wishes).map(([key, value]) => ({
+                            id: key,
+                            ...value,
+                            timestamp: value.timestamp || Date.now()
+                        }));
+
+                        wishesArray.sort((a, b) => b.timestamp - a.timestamp);
+                        allWishes = wishesArray;
+
+                        // Count wishes by type
+                        wishesArray.forEach(wish => {
+                            wishCounts.total++;
+                            if (wish.type === 'text') wishCounts.text++;
+                            if (wish.type === 'audio') wishCounts.audio++;
+                            if (wish.type === 'video') wishCounts.video++;
+                        });
+
+                        // Update counters
+                        updateCounters();
+                        
+                        // Display wishes based on current filter
+                        filterWishes(currentFilter);
+                    } else {
+                        showEmptyState();
+                    }
+                    
+                    loadingElement.style.display = 'none';
+                })
+                .catch((error) => {
+                    console.error('Error loading wishes:', error);
+                    loadingElement.style.display = 'none';
+                    showErrorState();
+                });
+
+            // Real-time updates
+            wishesRef.on('child_added', (snapshot) => {
+                const newWish = { id: snapshot.key, ...snapshot.val() };
+                
+                // Add to allWishes if not already there
+                if (!allWishes.find(w => w.id === newWish.id)) {
+                    allWishes.unshift(newWish); // Add to beginning
+                    wishCounts.total++;
+                    if (newWish.type === 'text') wishCounts.text++;
+                    if (newWish.type === 'audio') wishCounts.audio++;
+                    if (newWish.type === 'video') wishCounts.video++;
+                    
+                    updateCounters();
+                    
+                    // If filter matches, add to display
+                    if (currentFilter === 'all' || currentFilter === newWish.type) {
+                        displayWishes([newWish], true); // true = prepend
+                    }
+                    
+                    // Show notification for new wish
+                    showNewWishNotification(newWish);
+                }
+            });
+        }
+
+        // Update counters
+        function updateCounters() {
+            totalWishesElement.textContent = wishCounts.total;
+            textCountBadge.textContent = wishCounts.text;
+            audioCountBadge.textContent = wishCounts.audio;
+            videoCountBadge.textContent = wishCounts.video;
+            
+            // Hide badges if count is 0
+            textCountBadge.style.display = wishCounts.text > 0 ? 'block' : 'none';
+            audioCountBadge.style.display = wishCounts.audio > 0 ? 'block' : 'none';
+            videoCountBadge.style.display = wishCounts.video > 0 ? 'block' : 'none';
+        }
+
+        // Filter wishes by type
+        function filterWishes(filter) {
+            if (filter === 'all') {
+                filteredWishes = [...allWishes];
+            } else {
+                filteredWishes = allWishes.filter(wish => wish.type === filter);
+            }
+            
+            showingWishesElement.textContent = filteredWishes.length;
+            
+            if (filteredWishes.length > 0) {
+                displayWishes(filteredWishes);
+            } else {
+                showEmptyStateForFilter(filter);
+            }
+        }
+
+        // Display wishes
+        function displayWishes(wishes, prepend = false) {
+            loadingElement.style.display = 'none';
+            emptyState.style.display = 'none';
+            
+            if (!prepend) {
+                wishesContainer.innerHTML = '';
+            }
+            
+            const fragment = document.createDocumentFragment();
+            
+            wishes.forEach(wish => {
+                const wishElement = createWishElement(wish);
+                fragment.appendChild(wishElement);
+            });
+            
+            if (prepend) {
+                wishesContainer.insertBefore(fragment, wishesContainer.firstChild);
+            } else {
+                wishesContainer.appendChild(fragment);
+            }
+        }
+
+        // Create wish element
+        function createWishElement(wish) {
+            const div = document.createElement('div');
+            div.className = `wish-item ${wish.type}`;
+            div.dataset.id = wish.id;
+            div.dataset.type = wish.type;
+            
+            const typeIcon = wish.type === 'text' ? 'fa-comment-alt' : 
+                           wish.type === 'audio' ? 'fa-microphone' : 'fa-video';
+            const typeClass = wish.type === 'text' ? 'text-type' : 
+                            wish.type === 'audio' ? 'audio-type' : 'video-type';
+            const typeText = wish.type === 'text' ? 'Text Message' : 
+                           wish.type === 'audio' ? 'Audio Message' : 'Video Message';
+            
+            // Format date
+            const date = wish.date || new Date(wish.timestamp).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            
+            let contentHTML = '';
+            
+            if (wish.type === 'text') {
+                contentHTML = `
+                    <div class="wish-text">${wish.wish || 'No text content'}</div>
+                `;
+            } else if (wish.type === 'audio' || wish.type === 'video') {
+                contentHTML = `
+                    <div class="media-controls">
+                        <button class="media-btn play-btn" onclick="playMedia('${wish.url}', '${wish.type}', '${wish.id}')">
+                            <i class="fas fa-play"></i> Play ${wish.type}
+                        </button>
+                        <a href="${wish.url}" target="_blank" class="media-btn download-btn" onclick="downloadMedia('${wish.url}', '${wish.name || 'wish'}')">
+                            <i class="fas fa-download"></i> Download
+                        </a>
+                    </div>
+                    <div class="media-player" id="player-${wish.id}">
+                        ${wish.type === 'audio' ? 
+                            `<audio controls id="audio-${wish.id}">
+                                <source src="${wish.url}" type="audio/mpeg">
+                                Your browser does not support audio playback.
+                            </audio>` : 
+                            `<video controls id="video-${wish.id}" poster="https://via.placeholder.com/400x225/FF9800/ffffff?text=Video+Wish">
+                                <source src="${wish.url}" type="video/mp4">
+                                Your browser does not support video playback.
+                            </video>`
+                        }
+                    </div>
+                `;
+            }
+            
+            div.innerHTML = `
+                <div class="wish-header">
+                    <div class="avatar ${wish.type}">
+                        <i class="fas ${typeIcon}"></i>
+                    </div>
+                    <div class="wish-info">
+                        <div class="wish-author">${wish.name || 'Anonymous'}</div>
+                        <div class="wish-meta">
+                            <span class="wish-type ${typeClass}">
+                                <i class="fas ${typeIcon}"></i> ${typeText}
+                            </span>
+                            <span class="wish-date">
+                                <i class="far fa-clock"></i> ${date}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="wish-content">
+                    ${contentHTML}
+                </div>
+            `;
+            
+            return div;
+        }
+
+        // Play media (audio/video)
+        function playMedia(url, type, id) {
+            const playerElement = document.getElementById(`player-${id}`);
+            const mediaElement = document.getElementById(`${type}-${id}`);
+            
+            // Hide all other players
+            document.querySelectorAll('.media-player.active').forEach(player => {
+                if (player.id !== `player-${id}`) {
+                    player.classList.remove('active');
+                    const otherMedia = player.querySelector('audio, video');
+                    if (otherMedia) {
+                        otherMedia.pause();
+                        otherMedia.currentTime = 0;
+                    }
+                }
+            });
+            
+            // Toggle current player
+            playerElement.classList.toggle('active');
+            
+            if (playerElement.classList.contains('active')) {
+                mediaElement.play().catch(e => {
+                    console.error('Error playing media:', e);
+                    alert('Unable to play media. Please try downloading it instead.');
+                });
+            } else {
+                mediaElement.pause();
+                mediaElement.currentTime = 0;
+            }
+        }
+
+        // Download media
+        function downloadMedia(url, name) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${name}_wish_${Date.now()}.${url.includes('audio') ? 'mp3' : 'mp4'}`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // Show empty state for filter
+        function showEmptyStateForFilter(filter) {
+            const filterText = filter === 'text' ? 'text' : 
+                             filter === 'audio' ? 'audio' : 'video';
+            const icon = filter === 'text' ? 'fa-comment-alt' : 
+                        filter === 'audio' ? 'fa-microphone' : 'fa-video';
+            
+            emptyState.innerHTML = `
+                <i class="fas ${icon}"></i>
+                <h3>No ${filterText} wishes yet</h3>
+                <p>Try selecting a different filter or check back later</p>
+            `;
+            
+            wishesContainer.innerHTML = '';
+            wishesContainer.appendChild(emptyState);
+            emptyState.style.display = 'block';
+            loadingElement.style.display = 'none';
+        }
+
+        // Show empty state
+        function showEmptyState() {
+            wishesContainer.innerHTML = '';
+            wishesContainer.appendChild(emptyState);
+            emptyState.style.display = 'block';
+            loadingElement.style.display = 'none';
+            showingWishesElement.textContent = '0';
+        }
+
+        // Show error state
+        function showErrorState() {
+            wishesContainer.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-exclamation-triangle" style="color: #ff4757;"></i>
+                    <h3>Unable to Load Wishes</h3>
+                    <p>Please check your internet connection and try again</p>
+                    <button onclick="loadWishes()" style="margin-top: 20px; padding: 10px 20px; background: #36a1d6; color: white; border: none; border-radius: 10px; cursor: pointer;">
+                        <i class="fas fa-redo"></i> Retry
+                    </button>
+                </div>
+            `;
+        }
+
+        // Show notification for new wish
+        function showNewWishNotification(wish) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: white;
+                padding: 15px 20px;
+                border-radius: 15px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+                z-index: 10000;
+                max-width: 300px;
+                animation: slideInRight 0.5s ease;
+                border-left: 5px solid ${wish.type === 'text' ? '#d6336c' : wish.type === 'audio' ? '#4CAF50' : '#FF9800'};
+            `;
+            
+            const typeIcon = wish.type === 'text' ? 'fa-comment-alt' : 
+                           wish.type === 'audio' ? 'fa-microphone' : 'fa-video';
+            
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                    <i class="fas ${typeIcon}" style="color: ${wish.type === 'text' ? '#d6336c' : wish.type === 'audio' ? '#4CAF50' : '#FF9800'}"></i>
+                    <strong style="color: #333;">New ${wish.type} wish!</strong>
+                </div>
+                <div style="color: #666; font-size: 0.9rem;">
+                    From: ${wish.name || 'Anonymous'}
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 5 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.5s ease';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 500);
+            }, 5000);
+            
+            // Add CSS for animations
+            if (!document.querySelector('#notification-styles')) {
+                const style = document.createElement('style');
+                style.id = 'notification-styles';
+                style.textContent = `
+                    @keyframes slideInRight {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes slideOutRight {
+                        from { transform: translateX(0); opacity: 1; }
+                        to { transform: translateX(100%); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            // Highlight the new wish in the list
+            setTimeout(() => {
+                const wishElement = document.querySelector(`[data-id="${wish.id}"]`);
+                if (wishElement) {
+                    wishElement.classList.add('highlight');
+                    setTimeout(() => {
+                        wishElement.classList.remove('highlight');
+                    }, 1500);
+                }
+            }, 100);
+        }
+
+        // Make functions available globally
+        window.playMedia = playMedia;
+        window.downloadMedia = downloadMedia;
+        window.loadWishes = loadWishes;
+    </script>
+</body>
+</html>
